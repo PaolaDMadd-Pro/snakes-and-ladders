@@ -87,7 +87,7 @@ const board = {
   86 : "86",
   87 : "94",
   88 : "88",
-  89 : "89",
+  89 : "89", // incorrect
   90 : "90",
   91 : "91",
   92 : "88",
@@ -101,6 +101,7 @@ const board = {
   100 : "100"
 } 
 
+// rneed tart/end position? wouldn't player1position:int  & player2position:int do the job?
 const players = {
    1 : { name: "Player 1",  endPosition : 1, startPosition : 1, currentPosition : 0 },
    2 : { name: "Player 2",  endPosition : 1, startPosition : 1 , currentPosition : 0 }
@@ -113,6 +114,7 @@ class SnakesLadders {
         this.currentPlayer = 1;   
     }
 
+    // test entry point
     play(diece1, diece2) {
         let isDouble = diece1 === diece2;
         let move = diece1 + diece2;
@@ -138,6 +140,9 @@ class SnakesLadders {
         this.players[1].startPosition = 1;
         this.players[2].startPosition = 1;
     }
+
+    // given this function name, would expect it ti return player number
+    //  maybe a better name would be switchPlayer() or changePlayer() or togglePlayer()
     whoIsPlaying() {
         this.currentPlayer = this.currentPlayer === 1 ? 2 : 1;
     }
@@ -146,10 +151,19 @@ class SnakesLadders {
 
 //helpers:
 
+// movePlayer(player, move), how about movePlayer(currentPosition, placesToMove) and return new position?
+/**
+ * moves the player and returns the new position after navigating a snake or ladder
+ * @param player
+ * @param move
+ * @returns {number} the new player position
+ */
 function  movePlayer(player, move) {
-    if(player.startPosition !== 1 ) {
+    if(player.startPosition !== 1 ) { // only checking is first move of game, why? premature optimisation?
         move = player.startPosition + move;
         if(move > 100) {
+            // move is sum of 2 dice, right? How can it be over 100?
+            // confused with the currentPosition > 100 case below?
             player.currentPosition = 100 - (move - 100);
             player.currentPosition = board[player.currentPosition];
         } else{
