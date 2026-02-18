@@ -87,7 +87,7 @@ const board = {
   86 : "86",
   87 : "94",
   88 : "88",
-  89 : "89",
+  89 : "68",
   90 : "90",
   91 : "91",
   92 : "88",
@@ -101,78 +101,83 @@ const board = {
   100 : "100"
 } 
 
-const players = {
-   1 : { name: "Player 1",  endPosition : 1, startPosition : 1, currentPosition : 0 },
-   2 : { name: "Player 2",  endPosition : 1, startPosition : 1 , currentPosition : 0 }
-}
-
 class SnakesLadders {
-    constructor() {   
+    player1Position = 1;
+    player2Position = 1;
+    gameEnded = false;
+
+    constructor() {
         this.board = board;
-        this.players = players;    
-        this.currentPlayer = 1;   
+        this.currentPlayer = 1;
+        this.player1Position = 0;
+        this.player2Position = 0;
     }
 
     play(diece1, diece2) {
-        let isDouble = diece1 === diece2;
-        let move = diece1 + diece2;
-        let player = this.players[this.currentPlayer];
-        player.endPosition = movePlayer(player, move);
-        if (player.endPosition === 100) {
-            this.resetGame();
-            return `${player.name} Wins!`;
-        }else {
-            player.startPosition = parseInt(player.currentPosition);
-            if(isDouble){
-                player.startPosition;
-            }else{
-                this.whoIsPlaying();
-            }
-            return `${player.name} is on square ${player.currentPosition}`;
+        let isDoubleRoll = diece1 === diece2;
+        let moveSpaces = diece1 + diece2;
+        console.log(`dice: ${diece1} and ${diece2}, move spaces: ${moveSpaces}, is double roll: ${isDoubleRoll}`);
+        if(this.gameEnded) {
+            return "Game over!";
         }
-    }
-    
-    resetGame() {
-        this.players[1].endPosition = 1;
-        this.players[2].endPosition = 1;
-        this.players[1].startPosition = 1;
-        this.players[2].startPosition = 1;
-    }
-    whoIsPlaying() {
-        this.currentPlayer = this.currentPlayer === 1 ? 2 : 1;
+
+        // this only works for 2 players, but meets requirements
+        //  if want to extend to multiple players, maybe array of player object more appropriate
+        if(this.currentPlayer === 1) {
+            this.player1Position = calculateNewPosition(this.player1Position, moveSpaces);
+        } else {
+            this.player2Position = calculateNewPosition(this.player2Position, moveSpaces);
+        }
+        if(this.someoneHasWon()) {
+            const result = this.findWinner();
+            this.gameEnded = true;
+            return result;
+        }
+        // Now player current position has been updated and dealt with end game situation
+        // not in end game situation, continue to calculate move
+
+        let newPositionMessage = `Player ${this.currentPlayer} is on square ${this.currentPlayer === 1 ? this.player1Position : this.player2Position}`;
+
+        // if it was a double roll (eg 3+3) same player rolls again, so we don't toggle player
+        if(!isDoubleRoll) {
+            this.currentPlayer = this.currentPlayer === 1 ? 2 : 1;
+        }
+
+        return newPositionMessage;
     }
 
+    someoneHasWon() {
+        return this.player1Position === 100 || this.player2Position === 100;
+    }
+
+    findWinner() {
+        if(player1Position.currentPosition === 100) {
+            return "Player 1 Wins!";
+        } else if(player2Position.currentPosition === 100) {
+            return "Player 2 Wins!";
+        }
+    }
 }
 
 //helpers:
 
-function  movePlayer(player, move) {
-    if(player.startPosition !== 1 ) {
-        move = player.startPosition + move;
-        if(move > 100) {
-            player.currentPosition = 100 - (move - 100);
-            player.currentPosition = board[player.currentPosition];
-        } else{
-            player.currentPosition = board[move];
-        }
-        if(player.currentPosition > 100) {
-            player.currentPosition = 100 - (player.currentPosition - 100);
-            player.currentPosition = board[player.currentPosition];
-        }
-        return parseInt(player.currentPosition);
-    } else {
-        player.currentPosition = board[move];
-        return parseInt(player.currentPosition); 
+/**
+ * moves the player and returns the new position after navigating a snake or ladder
+ * @returns {number} the new player position
+ */
+function  calculateNewPosition(currentPosition, spacesToMove) {
+
+    // find what would be new position ignoring ladders/snakes
+    let targetPosition = Number(currentPosition) + Number(spacesToMove);
+
+    // if new position > 100, calculate how far back to bounce and return appropriate position
+    if(targetPosition > 100) {
+        const bounceBack = targetPosition - 100;
+        targetPosition = 100 - bounceBack;
     }
+
+    // if new position <= 100, return that calculated position
+    return board[targetPosition];
 }
 
-
 module.exports = SnakesLadders;
-
-// test case prompt
-// let game = new SnakesLadders();
-
-// console.log(game.play(1, 1));
-// console.log(game.play(1, 5));
-// console.log(game.play(6, 2));
-// console.log(game.play(1, 1));
